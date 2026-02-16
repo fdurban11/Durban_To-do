@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Advanced To-Do App</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+    display: flex;
+    justify-content: center;
+    padding-top: 40px;
+}
+
+.container {
+    background: white;
+    padding: 25px;
+    width: 450px;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+
+h1 {
+    text-align: center;
+}
+
+.input-group {
+    display: flex;
+    margin-bottom: 15px;
+}
+
+input {
+    flex: 1;
+    padding: 8px;
+}
+
+button {
+    padding: 6px 10px;
+    border: none;
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+.add-btn {
+    background: #4CAF50;
+    color: white;
+}
+
+.filter-buttons {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 15px;
+}
+
+.filter-buttons button {
+    flex: 1;
+    margin: 0 3px;
+    background: #ddd;
+}
+
+.filter-buttons button.active-filter {
+    background: #2196F3;
+    color: white;
+}
+
+ul {
+    list-style: none;
+    padding: 0;
+}
+
+li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f1f1f1;
+    padding: 8px;
+    margin-bottom: 8px;
+    border-radius: 5px;
+}
+
+.completed span {
+    text-decoration: line-through;
+    color: gray;
+}
+
+.task-buttons button {
+    margin-left: 5px;
+}
+
+.complete-btn {
+    background: #2196F3;
+    color: white;
+}
+
+.delete-btn {
+    background: #f44336;
+    color: white;
+}
+
+.restore-btn {
+    background: #9C27B0;
+    color: white;
+}
+
+.hidden {
+    display: none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>To-Do App</h1>
+
+    <div class="input-group">
+        <input type="text" id="taskInput" placeholder="Enter a new task">
+        <button class="add-btn" onclick="addTask()">Add</button>
+    </div>
+
+    <!-- FILTER BUTTONS -->
+    <div class="filter-buttons">
+        <button onclick="showSection('active')" id="activeBtn" class="active-filter">Active</button>
+        <button onclick="showSection('completed')" id="completedBtn">Completed</button>
+        <button onclick="showSection('archived')" id="archivedBtn">Archived</button>
+    </div>
+
+    <!-- SECTIONS -->
+    <ul id="activeList"></ul>
+    <ul id="completedList" class="hidden"></ul>
+    <ul id="archiveList" class="hidden"></ul>
+
+</div>
+
+<script>
+
+function addTask() {
+    const input = document.getElementById("taskInput");
+    const text = input.value.trim();
+    if (text === "") return;
+
+    const task = createTask(text);
+    document.getElementById("activeList").appendChild(task);
+    input.value = "";
+}
+
+function createTask(text) {
+    const li = document.createElement("li");
+
+    const span = document.createElement("span");
+    span.textContent = text;
+
+    const btnGroup = document.createElement("div");
+    btnGroup.className = "task-buttons";
+
+    // COMPLETE BUTTON
+    const completeBtn = document.createElement("button");
+    completeBtn.textContent = "✔";
+    completeBtn.className = "complete-btn";
+    completeBtn.onclick = () => {
+        li.remove();
+        li.classList.add("completed");
+        document.getElementById("completedList").appendChild(li);
+    };
+
+    // DELETE → ARCHIVE
+    const deleteBtn = document.createElement("button");
+    deleteBtn.textContent = "🗑";
+    deleteBtn.className = "delete-btn";
+    deleteBtn.onclick = () => {
+        li.remove();
+        moveToArchive(text);
+    };
+
+    btnGroup.appendChild(completeBtn);
+    btnGroup.appendChild(deleteBtn);
+
+    li.appendChild(span);
+    li.appendChild(btnGroup);
+
+    return li;
+}
+
+function moveToArchive(text) {
+    const li = document.createElement("li");
+
+    const span = document.createElement("span");
+    span.textContent = text;
+
+    const btnGroup = document.createElement("div");
+    btnGroup.className = "task-buttons";
+
+    const restoreBtn = document.createElement("button");
+    restoreBtn.textContent = "↩ Restore";
+    restoreBtn.className = "restore-btn";
+    restoreBtn.onclick = () => {
+        li.remove();
+        const restored = createTask(text);
+        document.getElementById("activeList").appendChild(restored);
+    };
+
+    btnGroup.appendChild(restoreBtn);
+    li.appendChild(span);
+    li.appendChild(btnGroup);
+
+    document.getElementById("archiveList").appendChild(li);
+}
+
+// FILTER FUNCTION
+function showSection(section) {
+    document.getElementById("activeList").classList.add("hidden");
+    document.getElementById("completedList").classList.add("hidden");
+    document.getElementById("archiveList").classList.add("hidden");
+
+    document.getElementById("activeBtn").classList.remove("active-filter");
+    document.getElementById("completedBtn").classList.remove("active-filter");
+    document.getElementById("archivedBtn").classList.remove("active-filter");
+
+    if (section === "active") {
+        document.getElementById("activeList").classList.remove("hidden");
+        document.getElementById("activeBtn").classList.add("active-filter");
+    } 
+    else if (section === "completed") {
+        document.getElementById("completedList").classList.remove("hidden");
+        document.getElementById("completedBtn").classList.add("active-filter");
+    } 
+    else {
+        document.getElementById("archiveList").classList.remove("hidden");
+        document.getElementById("archivedBtn").classList.add("active-filter");
+    }
+}
+
+// ENTER KEY SUPPORT
+document.getElementById("taskInput").addEventListener("keypress", function(e) {
+    if (e.key === "Enter") addTask();
+});
+
+</script>
+
+</body>
+</html>
